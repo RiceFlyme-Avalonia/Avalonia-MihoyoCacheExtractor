@@ -1,0 +1,112 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MihoyoCacheExtractor.App">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+    <!-- 按钮基线：扁平、手型、内容居中 -->
+    <Style Selector="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 主按钮：强调蓝底白字，圆角 -->
+    <Style Selector="Button.AccentButton">
+      <Setter Property="Background" Value="#2563EB" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.AccentButton:pointerover">
+      <Setter Property="Background" Value="#1D4ED8" />
+    </Style>
+    <Style Selector="Button.AccentButton:pressed">
+      <Setter Property="Background" Value="#1E40AF" />
+    </Style>
+    <Style Selector="Button.AccentButton:disabled">
+      <Setter Property="Background" Value="#9DB8F0" />
+      <Setter Property="Foreground" Value="#EAF0FE" />
+    </Style>
+
+    <!-- 次要按钮：白底 + 1px 灰边，圆角（对齐旧版 WinForms）；前景随启用/禁用态继承 -->
+    <Style Selector="Button.FlatButton">
+      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#CBD5E1" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="Button.FlatButton:pointerover">
+      <Setter Property="Background" Value="#F8FAFC" />
+      <Setter Property="BorderBrush" Value="#94A3B8" />
+    </Style>
+    <Style Selector="Button.FlatButton:pressed">
+      <Setter Property="Background" Value="#F1F5F9" />
+    </Style>
+    <Style Selector="Button.FlatButton:disabled">
+      <Setter Property="Background" Value="#F1F5F9" />
+      <Setter Property="Foreground" Value="#94A3B8" />
+      <Setter Property="BorderBrush" Value="#E2E8F0" />
+    </Style>
+
+    <!-- 复选框：深字、垂直居中 -->
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="#1E293B" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="CheckBox /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="#1E293B" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="Foreground" Value="#0F172A" />
+      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 选项卡标题：与正文同字号，避免 Fluent 默认大号标签 -->
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Foreground" Value="#475569" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="Foreground" Value="#1D4ED8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TabControl">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- 明细表：白底、细网格、列头浅灰加粗 -->
+    <Style Selector="DataGrid">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#D8DEE8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="HorizontalGridLinesBrush" Value="#E8ECF2" />
+      <Setter Property="RowHeight" Value="28" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="#F1F5F9" />
+      <Setter Property="Foreground" Value="#334155" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </Application.Styles>
+</Application>

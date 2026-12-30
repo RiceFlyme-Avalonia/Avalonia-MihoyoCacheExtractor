@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- 仅 Windows 桌面运行；UI 全部走 Avalonia + AXAML，不启用 WinForms/WPF -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MihoyoCacheExtractor</RootNamespace>
+    <AssemblyName>MihoyoCacheExtractor</AssemblyName>
+    <Version>2.0.0</Version>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Product>米哈游启动器视频提取</Product>
+    <AssemblyTitle>米哈游启动器视频/图片提取</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <!-- 开启 IL 裁剪：Avalonia 12 裁剪成熟；本程序集整体扎根（JSON 反序列化 + 绑定模型），见下方 TrimmerRootAssembly。 -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <!-- 抑制 Avalonia 反射绑定 / COM 动态访问的裁剪分析误报（与媒体播放器工程同口径）。 -->
+    <NoWarn>$(NoWarn);IL2026;IL2072;IL2075</NoWarn>
+    <!-- DataGrid 列绑定为运行时反射；关闭编译绑定默认，避免列上 x:DataType 推断问题。
+         行模型已通过 TrimmerRootAssembly 整体扎根，裁剪不会丢属性。 -->
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.5" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.5" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.5" />
+    <!-- 明细表（视频链接 / 导出图片）：列头、选择、双击、滚动、列宽。
+         DataGrid 包版本独立于 Avalonia 主包，12.1.2 为当前最新，依赖 Avalonia >=12.1.2，与主包 12.1.5 同 minor 兼容。 -->
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+  </ItemGroup>
+
+  <!-- 图标等资源：avares://MihoyoCacheExtractor/Assets/... -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <!-- 默认配置随构建/发布复制到 exe 同目录；单文件发布时不打入 bundle，保证 config.json 可持久改写。 -->
+  <ItemGroup>
+    <None Include="config.json" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <!-- 裁剪保护：AppConfig 由 System.Text.Json 反序列化，列表行模型经 Avalonia 绑定读取属性，
+       裁剪静态分析看不到这些元数据；整体扎根保留本程序集全部成员。 -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="MihoyoCacheExtractor" />
+    <!-- DataGrid 含 XAML 模板与反射绑定，裁剪时整体扎根，避免列/模板类型被剥离。 -->
+    <TrimmerRootAssembly Include="Avalonia.Controls.DataGrid" />
+  </ItemGroup>
+
+</Project>

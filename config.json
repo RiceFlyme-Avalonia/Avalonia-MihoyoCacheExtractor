@@ -1,0 +1,9 @@
+{
+  "CachePath": "",
+  "AutoKillLauncher": true,
+  "DownloadVideos": true,
+  "ExportImages": true,
+  "AssembleFromCache": true,
+  "OutputDir": "",
+  "DownloadTimeoutSec": 300
+}

@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MihoyoCacheExtractor.Views.MainWindow"
+        Title="米哈游启动器视频/图片提取"
+        Width="600" Height="548"
+        MinWidth="540" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="#EEF1F5"
+        FontFamily="微软雅黑" FontSize="13">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="10" RowSpacing="8">
+
+    <!-- 1. 路径 -->
+    <Border Grid.Row="0" Background="White" CornerRadius="10" Padding="10"
+            BorderBrush="#E2E8F0" BorderThickness="1">
+      <StackPanel Spacing="6">
+        <TextBlock Text="路径" FontWeight="SemiBold" Foreground="#1E293B" FontSize="13"/>
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto"
+              ColumnSpacing="10" RowSpacing="6">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="缓存文件：" Width="80"
+                     VerticalAlignment="Center" TextAlignment="Right" Foreground="#334155"/>
+          <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtCache"/>
+          <Button Grid.Row="0" Grid.Column="2" x:Name="btnBrowseCache" Classes="FlatButton"
+                  Content="浏览…" Width="72" Padding="0" Click="OnBrowseCache"/>
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="输出文件夹：" Width="80"
+                     VerticalAlignment="Center" TextAlignment="Right" Foreground="#334155"/>
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtOutput"/>
+          <Button Grid.Row="1" Grid.Column="2" x:Name="btnBrowseOutput" Classes="FlatButton"
+                  Content="浏览…" Width="72" Padding="0" Click="OnBrowseOutput"/>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- 2. 提取与下载：复选框固定 2 列 × 2 行 -->
+    <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="10"
+            BorderBrush="#E2E8F0" BorderThickness="1">
+      <StackPanel Spacing="6">
+        <TextBlock Text="提取与下载" FontWeight="SemiBold" Foreground="#1E293B" FontSize="13"/>
+        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto"
+              ColumnSpacing="24" RowSpacing="4">
+          <CheckBox Grid.Row="0" Grid.Column="0" x:Name="chkDownload"
+                    Content="直接下载视频(不弹浏览器)"/>
+          <CheckBox Grid.Row="0" Grid.Column="1" x:Name="chkAssemble"
+                    Content="下载失败时拼接缓存并导出视频"/>
+          <CheckBox Grid.Row="1" Grid.Column="0" x:Name="chkImages"
+                    Content="导出图片(原名.webp)"/>
+          <CheckBox Grid.Row="1" Grid.Column="1" x:Name="chkKill"
+                    Content="文件被占用时退出米哈游启动器"/>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- 3. 操作按钮：窄宽自动换行 -->
+    <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="9" LineSpacing="6">
+      <Button x:Name="btnRun" Classes="AccentButton" Content="一键提取并下载"
+              MinWidth="150" Padding="13,7" Click="OnRun"/>
+      <Button x:Name="btnCopy" Classes="FlatButton" Content="复制全部链接"
+              MinWidth="104" Padding="12,7" IsEnabled="False" Click="OnCopy"/>
+      <Button x:Name="btnSave" Classes="FlatButton" Content="保存链接 TXT"
+              MinWidth="104" Padding="12,7" IsEnabled="False" Click="OnSave"/>
+      <Button x:Name="btnOpenOut" Classes="FlatButton" Content="打开输出文件夹"
+              MinWidth="124" Padding="12,7" Click="OnOpenOutput"/>
+    </WrapPanel>
+
+    <!-- 4. 结果：视频链接 / 导出的图片 -->
+    <Border Grid.Row="3" Background="White" CornerRadius="10" Padding="10"
+            BorderBrush="#E2E8F0" BorderThickness="1">
+      <Grid RowDefinitions="Auto,*" RowSpacing="4">
+        <TextBlock Grid.Row="0" Text="结果" FontWeight="SemiBold" Foreground="#1E293B" FontSize="13"/>
+        <TabControl Grid.Row="1" x:Name="tabs">
+          <TabItem x:Name="tabVideos" Header="视频链接（0）">
+            <DataGrid x:Name="gridVideos" IsReadOnly="True" AutoGenerateColumns="False"
+                      CanUserSortColumns="False" CanUserReorderColumns="False"
+                      SelectionMode="Single" HeadersVisibility="Column"
+                      BorderThickness="0" CanUserResizeColumns="True"
+                      HorizontalScrollBarVisibility="Auto"
+                      DoubleTapped="OnVideoDoubleTapped">
+              <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding Index}" Width="64" MinWidth="60" IsReadOnly="True">
+                  <DataGridTextColumn.HeaderTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="序号" TextTrimming="None" VerticalAlignment="Center"/>
+                    </DataTemplate>
+                  </DataGridTextColumn.HeaderTemplate>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="视频地址" Binding="{Binding Url}"
+                                    Width="300" MinWidth="170" IsReadOnly="True"/>
+                <DataGridTextColumn Header="状态" Binding="{Binding Status}"
+                                    Width="200" MinWidth="150" IsReadOnly="True"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+          <TabItem x:Name="tabImages" Header="导出的图片（0）">
+            <DataGrid x:Name="gridImages" IsReadOnly="True" AutoGenerateColumns="False"
+                      CanUserSortColumns="False" CanUserReorderColumns="False"
+                      SelectionMode="Single" HeadersVisibility="Column"
+                      BorderThickness="0" CanUserResizeColumns="True"
+                      HorizontalScrollBarVisibility="Auto">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="原文件" Binding="{Binding SourceName}"
+                                     Width="128" MinWidth="104" IsReadOnly="True"/>
+                <DataGridTextColumn Header="大小" Binding="{Binding SizeText}"
+                                     Width="98" MinWidth="88" IsReadOnly="True"/>
+                <DataGridTextColumn Header="类型" Binding="{Binding Ext}"
+                                     Width="80" MinWidth="64" IsReadOnly="True"/>
+                <DataGridTextColumn Header="导出文件" Binding="{Binding TargetPath}"
+                                     Width="200" MinWidth="160" IsReadOnly="True"/>
+                <DataGridTextColumn Header="状态" Binding="{Binding Status}"
+                                     Width="168" MinWidth="140" IsReadOnly="True"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+        </TabControl>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

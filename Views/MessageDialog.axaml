@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MihoyoCacheExtractor.Views.MessageDialog"
+        Title="提示"
+        Width="440"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#FFFFFF"
+        FontFamily="微软雅黑"
+        FontSize="13">
+  <Grid RowDefinitions="Auto,Auto" Margin="22,20,22,18" RowSpacing="18">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="14">
+      <Border x:Name="iconCircle" Width="30" Height="30" CornerRadius="15" Background="#2563EB"
+              VerticalAlignment="Top" HorizontalAlignment="Center">
+        <TextBlock x:Name="iconText" Text="i" Foreground="White" FontWeight="Bold" FontSize="17"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <TextBlock x:Name="txtMessage" TextWrapping="Wrap" MaxWidth="360"
+                 Foreground="#1E293B" LineHeight="20" VerticalAlignment="Center"/>
+    </StackPanel>
+    <Button x:Name="btnOk" Grid.Row="1" Content="确定" Classes="AccentButton"
+            HorizontalAlignment="Right" MinWidth="96" Padding="16,7" Click="OnOk"/>
+  </Grid>
+</Window>
