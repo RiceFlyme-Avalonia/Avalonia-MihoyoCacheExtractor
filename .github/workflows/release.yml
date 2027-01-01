@@ -22,7 +22,7 @@ permissions:
 env:
   REPO: 'Avalonia-MihoyoCacheExtractor'
   EXE: 'MihoyoCacheExtractor.exe'
-  CN_NAME: '米哈游启动器视频/图片提取'
+  CN_NAME: '米游启动视图提取'
   KIND: 'simple'
   ROOT_CONFIG: ''
   CSPROJ: 'MihoyoCacheExtractor.csproj'

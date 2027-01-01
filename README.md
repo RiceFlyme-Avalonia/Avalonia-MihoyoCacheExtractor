@@ -1,8 +1,8 @@
-# Avalonia-MihoyoCacheExtractor 米哈游启动器视频/图片提取
+# Avalonia-MihoyoCacheExtractor 米游启动视图提取
 
 基于 **Avalonia UI 12 + .NET 10（C#）** 的米哈游启动器本地缓存提取工具：从启动器网页缓存（`data_1` 与 `f_*` 分片）中提取 `launcher-public` 下的视频链接与图片，支持直接下载、下载失败时用本地缓存分片拼接还原视频、导出 webp 图片，以及复制 / 保存链接。
 
-> 当前版本：**v2.0.0**　|　目标框架：`net10.0-windows`　|　平台：Windows 10/11 x64
+> 当前版本：**v2.0.1**　|　目标框架：`net10.0-windows`　|　平台：Windows 10/11 x64
 
 ## 功能特性
 
@@ -20,9 +20,12 @@
 - **体验细节**：高 DPI 自适应、单实例重复启动时唤醒已有窗口、中文界面、紧凑表格布局。
 - **零 PowerShell 依赖**：纯 C# / .NET 实现，自包含单文件发布，无需安装 .NET 运行时，也不依赖 PowerShell。
 
+<!-- SCREENSHOTS:START -->
 ## 界面预览
 
-> 截图可在 Release 页面查看（如有更新会补充到 `screenshots/` 目录）。
+![视频链接与提取结果](docs/screenshots/01-main.png)
+
+<!-- SCREENSHOTS:END -->
 
 ## 技术栈
 
@@ -52,7 +55,7 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 或直接使用工程内的 `发布.ps1`：
 
 ```powershell
-pwsh .\发布.ps1 -Publish -Version 2.0.0
+pwsh .\发布.ps1 -Publish -Version 2.0.1
 pwsh .\发布.ps1 -Compress
 ```
 
@@ -96,6 +99,7 @@ Avalonia-MihoyoCacheExtractor/
 - 提取的视频、图片等资源版权归 **米哈游 / HoYoverse** 及相关权利人所有；请遵守其用户协议与当地法律法规，请勿用于传播、商用、侵权或其他违规用途。
 - 本工具仅读取本机已产生的缓存数据与官方公开 CDN 地址，不破解加密、不绕过访问控制、不上传任何数据。
 - 因使用本工具产生的任何后果由使用者自行承担。
+
 
 ## 许可
 

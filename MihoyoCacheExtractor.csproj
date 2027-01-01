@@ -8,10 +8,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>MihoyoCacheExtractor</RootNamespace>
     <AssemblyName>MihoyoCacheExtractor</AssemblyName>
-    <Version>2.0.0</Version>
-    <FileVersion>2.0.0.0</FileVersion>
-    <Product>米哈游启动器视频提取</Product>
-    <AssemblyTitle>米哈游启动器视频/图片提取</AssemblyTitle>
+    <Version>2.0.1</Version>
+    <FileVersion>2.0.1.0</FileVersion>
+    <Product>米游启动视图提取</Product>
+    <AssemblyTitle>米游启动视图提取</AssemblyTitle>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
     <!-- 开启 IL 裁剪：Avalonia 12 裁剪成熟；本程序集整体扎根（JSON 反序列化 + 绑定模型），见下方 TrimmerRootAssembly。 -->

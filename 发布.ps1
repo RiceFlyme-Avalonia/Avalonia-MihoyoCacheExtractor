@@ -1,14 +1,15 @@
 ﻿<#
 .SYNOPSIS
-    米哈游启动器视频/图片提取（Avalonia 12）一键 Debug / 发布 / 压缩 / 复制exe。
+    米游启动视图提取（Avalonia 12）一键 Debug / 发布 / 压缩 / 复制exe。
 
 .DESCRIPTION
     -Debug    清理 bin\Debug 后干净重建（默认不启动）。
-    -Publish  Release 自包含单文件（IL 裁剪）发布到桌面【米哈游启动器视频图片提取】，
-              config.json 随 exe 放在同目录（不打入单文件包，便于持久改写），剔除 pdb。
-    -Compress 把桌面发布目录用 7z 极限压缩为桌面【米哈游启动器视频图片提取_v<版本>.7z】，
+    -Publish  Release 自包含单文件（IL 裁剪）发布到桌面【米哈游缓存提取】，
+              config.json 随 exe 放在同目录（不打入单文件包，便于持久改写），剔除 pdb；
+              桌面目录可能含“视频/图片”用户输出，发布只覆盖程序文件，绝不整目录删除。
+    -Compress 把桌面发布目录中的程序（exe+config.json）用 7z 极限压缩为桌面【米哈游缓存提取_v<版本>.7z】，
               归档内保留同名顶层文件夹；同名历史包自动加时间戳，绝不覆盖（备份保留）。
-              压缩校验通过后，把 exe 镜像同步到套装目录【其它套装\米哈游启动器视频图片提取】，
+              压缩校验通过后，把 exe 镜像同步到套装目录【其它套装\米游启动视图提取】，
               套装缺少 config.json 时写入通用脱敏配置（路径留空，运行时自动定位/回退桌面）。
     -CopyExe  仅把桌面发布目录里的 exe 覆盖到套装目录（不压缩、不同步其他文件）；
               若 exe 正在运行导致占用，请先关闭程序或加 -Kill 后重试。
@@ -51,11 +52,13 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 
 # ---------- 路径常量 ----------
 $SdkRoot    = 'D:\SoftwareDir\补丁驱动\DotnetSDK'
-$ProjectDir = 'D:\ToolBox\米哈游启动器视频图片提取'
+$ProjectDir = 'D:\ToolBox\米游启动视图提取'
 $Csproj     = Join-Path $ProjectDir 'MihoyoCacheExtractor.csproj'
 $Desktop    = [Environment]::GetFolderPath('Desktop')
-$AppName    = '米哈游启动器视频图片提取'
-$PublishDir = Join-Path $Desktop $AppName
+# 桌面发布目录/压缩包名（用户指定）；套装同步目录名与工具箱 apps.json 保持一致。
+$DesktopName = '米哈游缓存提取'
+$PackName    = '米游启动视图提取'
+$PublishDir = Join-Path $Desktop $DesktopName
 $PublishExe = 'MihoyoCacheExtractor.exe'
 $DebugExe   = Join-Path $ProjectDir 'bin\Debug\net10.0-windows\MihoyoCacheExtractor.exe'
 $DebugDir   = Join-Path $ProjectDir 'bin\Debug'
@@ -66,9 +69,9 @@ $ProcessNames = @('MihoyoCacheExtractor')
 $ConfigName = 'config.json'
 $DefaultConfig = Join-Path $ProjectDir $ConfigName
 
-# ---------- 套装同步（与其它工程一致：套装根\AppName，仅镜像 exe，不清空目录） ----------
+# ---------- 套装同步（套装根\PackName，仅镜像 exe，不清空目录） ----------
 $PackDir   = 'D:\SoftwareDir\其它套装'
-$TargetDir = Join-Path $PackDir $AppName
+$TargetDir = Join-Path $PackDir $PackName
 
 # 套装/通用分发用脱敏配置：缓存与输出路径留空，程序运行时自动搜索当前用户缓存、输出回退桌面。
 $BundleConfigJson = @'
@@ -203,13 +206,8 @@ if ($Publish) {
     if ($Version) { Set-AppVersion -Raw $Version }
     if ($doKill) { Stop-StaleProcesses }
 
-    if (Test-Path -LiteralPath $PublishDir) {
-        Remove-Item -LiteralPath $PublishDir -Recurse -Force -ErrorAction SilentlyContinue
-        if (Test-Path -LiteralPath $PublishDir) {
-            Start-Sleep -Milliseconds 500
-            Remove-Item -LiteralPath $PublishDir -Recurse -Force -ErrorAction SilentlyContinue
-        }
-    }
+    # 桌面发布目录可能同时是程序输出目录（含“视频”“图片”等用户提取成果），严禁整目录递归删除；
+    # 仅确保目录存在，dotnet publish 覆盖同名程序文件，用户数据原样保留。
     New-Item -ItemType Directory -Path $PublishDir -Force | Out-Null
     Ensure-DefaultConfig $PublishDir
 
@@ -302,21 +300,37 @@ if ($Compress) {
         Remove-Item -Force -ErrorAction SilentlyContinue
 
     $ver = Get-CsprojVersion
-    $packFile = Join-Path $Desktop "$AppName`_v$ver.7z"
+    $packFile = Join-Path $Desktop "$DesktopName`_v$ver.7z"
     # 历史版本包保留：同名已存在时追加时间戳，绝不覆盖。
     if (Test-Path -LiteralPath $packFile) {
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-        $packFile = Join-Path $Desktop "$AppName`_v$ver`_$stamp.7z"
+        $packFile = Join-Path $Desktop "$DesktopName`_v$ver`_$stamp.7z"
         Write-Host "同名包已存在，改用时间戳文件名：$(Split-Path -Leaf $packFile)" -ForegroundColor DarkYellow
     }
 
-    Write-Step "7z 极限压缩 $srcDir -> $packFile"
-    & $SevenZip a -t7z -sccUTF-8 $packFile "$srcDir" -mx=9 -m0=lzma2 -mfb=273 -ms=on -mmt=on -myx=9 '-xr!*.pdb' -y
-    if ($LASTEXITCODE -ne 0) { throw "7z 失败，退出码 $LASTEXITCODE" }
+    # 桌面发布目录可能混入“视频/图片”等用户输出，不能整体压缩。
+    # 先在临时目录组装只含程序（exe + config.json）的干净文件夹，归档内保留同名顶层目录。
+    $stageRoot = Join-Path $env:TEMP ("mhy_pkg_" + [guid]::NewGuid().ToString('N'))
+    $stageDir  = Join-Path $stageRoot $DesktopName
+    New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $srcDir $PublishExe) -Destination $stageDir -Force
+    $cfgSrc = Join-Path $srcDir $ConfigName
+    if (Test-Path -LiteralPath $cfgSrc) { Copy-Item -LiteralPath $cfgSrc -Destination $stageDir -Force }
 
-    # 校验归档完整性
-    & $SevenZip t $packFile | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "7z 完整性校验失败：$packFile" }
+    Write-Step "7z 极限压缩（仅程序文件）-> $packFile"
+    Push-Location $stageRoot
+    try {
+        & $SevenZip a -t7z -sccUTF-8 $packFile "$DesktopName" -mx=9 -m0=lzma2 -mfb=273 -ms=on -mmt=on -myx=9 '-xr!*.pdb' -y
+        if ($LASTEXITCODE -ne 0) { throw "7z 失败，退出码 $LASTEXITCODE" }
+
+        # 校验归档完整性
+        & $SevenZip t $packFile | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "7z 完整性校验失败：$packFile" }
+    }
+    finally {
+        Pop-Location
+        Remove-Item -LiteralPath $stageRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
 
     $zipSize = (Get-Item -LiteralPath $packFile).Length / 1MB
     Write-Host ("`n压缩完成：{0}（{1:N2} MB）" -f $packFile, $zipSize) -ForegroundColor Green
